@@ -13,7 +13,7 @@ import { DashboardPage } from './components/DashboardPage';
 import { LoginPage } from './components/LoginPage';
 import { MasterDataPage } from './components/MasterDataPage';
 import { TimetablePage } from './components/TimetablePage';
-import { auth } from './lib/firebase';
+import { auth, isFirebaseConfigured } from './lib/firebase';
 import {
   loadAllData,
   removeEntity,
@@ -47,6 +47,10 @@ export function App() {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    if (!isFirebaseConfigured) {
+      setAuthReady(true);
+      return;
+    }
     return onAuthStateChanged(auth, (u) => {
       setUser(u);
       setAuthReady(true);
@@ -105,6 +109,31 @@ export function App() {
     setData((prev) => ({ ...prev, timetable: tt }));
     await saveTimetable(tt);
   };
+
+  if (!isFirebaseConfigured) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+        <div className="max-w-lg w-full bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
+          <h1 className="text-lg font-bold text-slate-900">ยังไม่ได้ตั้งค่า Firebase Secrets</h1>
+          <p className="text-sm text-slate-600">
+            กรุณาเพิ่มค่า <code className="bg-slate-100 px-1.5 py-0.5 rounded">VITE_FIREBASE_*</code> ทั้ง 6 ตัวจากไฟล์ <code className="bg-slate-100 px-1.5 py-0.5 rounded">.env</code> ในหน้า GitHub:
+            <br />
+            <strong>Settings → Secrets and variables → Actions → New repository secret</strong>
+            <br />
+            แล้วกด <strong>Re-run all jobs</strong> ในแท็บ Actions ครับ
+          </p>
+          <ul className="text-xs font-mono bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1 text-slate-700">
+            <li>VITE_FIREBASE_API_KEY</li>
+            <li>VITE_FIREBASE_AUTH_DOMAIN</li>
+            <li>VITE_FIREBASE_PROJECT_ID</li>
+            <li>VITE_FIREBASE_STORAGE_BUCKET</li>
+            <li>VITE_FIREBASE_MESSAGING_SENDER_ID</li>
+            <li>VITE_FIREBASE_APP_ID</li>
+          </ul>
+        </div>
+      </div>
+    );
+  }
 
   if (!authReady) {
     return (
